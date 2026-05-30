@@ -10,7 +10,7 @@ The risk outline is the core analytical innovation of the project. Rather than a
 
 ## The Two Rules
 
-The system prompt (`RISK_PROMPT`) instructs the LLM to evaluate exactly three cases, in order:
+The system prompt (`RISK_PROMPT`) instructs the LLM to evaluate two skip rules and one default case, in order:
 
 <Steps>
   <Step title="Rule 1 — Sleeping-coin SHORT (skip)">
@@ -119,9 +119,10 @@ addOutline<RiskOutlineContract>({
     await commitDraftSignal({ symbol, direction, targets, stoploss }, history);
     await history.push({
       role: "user",
-      content:
-        "Apply the rules from the system prompt literally using the pre-computed metrics.\n" +
-        "Return action, sure_level, confidence, description, reasoning.",
+      content: str.newline(
+        "Применяй правила из system prompt буквально по pre-computed метрикам.",
+        "Верни action, sure_level, confidence, description, reasoning.",
+      ),
     });
   },
   validations: [ /* 5 validators — see below */ ],

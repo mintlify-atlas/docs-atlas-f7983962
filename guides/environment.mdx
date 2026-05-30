@@ -21,7 +21,7 @@ CC_REDIS_HOST=host.docker.internal
 CC_MONGO_CONNECTION_STRING=mongodb://host.docker.internal:27017/backtest-kit?wtimeoutMS=15000
 ```
 
-Every variable that is **not** present in `.env` falls back to its hard-coded default in `packages/core/src/config/params.ts`. The sections below document each variable in full.
+Variables that are **not** present in `.env` fall back to their hard-coded defaults: most are defined in `packages/core/src/config/params.ts`, while `CC_SYMBOL_LIST` is defined in `packages/main/src/config/params.ts`. The sections below document each variable in full.
 
 ---
 
@@ -76,7 +76,7 @@ Every variable that is **not** present in `.env` falls back to its hard-coded de
 ### Ollama
 
 <ParamField env="CC_OLLAMA_TOKEN" default="">
-  Bearer token sent in the `Authorization` header of every Ollama API request. Leave empty when running Ollama locally (`localhost`). Set to your API key when pointing at a remote or cloud-hosted Ollama endpoint.
+  Bearer token sent in the `Authorization` header of every Ollama API request. The application always connects to `https://ollama.com` as configured in `packages/core/src/config/ollama.ts`. Set this to your API key for the Ollama cloud endpoint.
 
   ```ini
   CC_OLLAMA_TOKEN=sk-my-cloud-ollama-token

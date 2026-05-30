@@ -1,5 +1,5 @@
 ---
-title: "Core Services API Reference"
+title: "Core Services API Reference: backtest-ollama-crontab"
 sidebarTitle: "Services"
 description: "Public methods of CrawlerMainService, SignalMainService, SignalJobService, SignalLogicService, and CrawlerService in backtest-ollama-crontab."
 ---
@@ -123,6 +123,15 @@ public getLast4HourSignal = async (
 
 Delegates to `ParserDbService.findLast4HourRow(symbol, when)`. Returns the most recent `parser-items` document (regardless of `visited` state) for the symbol within the 4-hour window. Returns `null` if none found. Useful for checking whether a raw signal exists even before LLM processing has completed.
 
+```typescript
+public getLast4HourScreen = async (
+  symbol: string,
+  when: Date
+): Promise<IParserRow | null> => {
+  return await this.parserDbService.findLast4HourRow(symbol, when);
+};
+```
+
 ## SignalJobService
 
 `SignalJobService` manages the lifecycle of the background signal-processing loop. It subscribes to the `signalJobSubject` event and processes all unvisited `parser-items` rows whenever the subject emits.
@@ -157,6 +166,7 @@ public disable = () => {
   if (this.enable.hasValue()) {
     const lastSubscription = this.enable();
     lastSubscription();
+    return;
   }
 };
 ```
@@ -189,22 +199,11 @@ class SignalLogicService {
 
 Calls `json<RiskOutlineContract, Args>(OutlineName.RiskOutline, symbol, direction, targets, stoploss)` from `agent-swarm-kit`. The `json()` function routes the call through the registered `RiskOutline` outline, runs the Ollama completion, and validates the response against `RiskOutlineFormat`. If `isValid` is `false`, `execute` throws with the validation error message.
 
-On success, maps the five `RiskOutlineContract` fields onto `IScreenDto`:
+On success, maps the five `RiskOutlineContract` fields onto `IScreenDto`. The actual LLM call is delegated to the module-level `RUN_OUTLINE_FN` helper (which wraps `json()` from `agent-swarm-kit`):
 
 ```typescript
 public execute = async (row: IParserRow): Promise<IScreenDto> => {
-  const { data, error, isValid } = await json<RiskOutlineContract, Args>(
-    OutlineName.RiskOutline,
-    row.symbol,
-    row.direction,
-    row.targets,
-    row.stoploss,
-  );
-
-  if (!isValid) {
-    throw new Error(error);
-  }
-
+  const outline = await RUN_OUTLINE_FN(row);
   return {
     parserItemId:    row.id,
     channel:         row.channel,
@@ -216,11 +215,11 @@ public execute = async (row: IParserRow): Promise<IScreenDto> => {
     entryTo:         row.entry.to,
     targets:         row.targets,
     stoploss:        row.stoploss,
-    riskSureLevel:   data.sure_level,
-    riskConfidence:  data.confidence,
-    riskAction:      data.action,
-    riskDescription: data.description,
-    riskReasoning:   data.reasoning,
+    riskSureLevel:   outline.sure_level,
+    riskConfidence:  outline.confidence,
+    riskAction:      outline.action,
+    riskDescription: outline.description,
+    riskReasoning:   outline.reasoning,
     note:            row.note,
     content:         row.content,
   };

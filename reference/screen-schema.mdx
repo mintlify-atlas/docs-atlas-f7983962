@@ -1,7 +1,7 @@
 ---
-title: "screen-items MongoDB Schema Reference"
+title: "screen-items MongoDB Collection Schema and Indexes"
 sidebarTitle: "screen-items"
-description: "Mongoose schema for the screen-items collection: LLM-enriched signal rows with riskAction, riskSureLevel, riskConfidence, description, and reasoning fields."
+description: "Mongoose schema for the screen-items collection: LLM-enriched signal rows with riskAction, riskSureLevel, riskConfidence, and reasoning fields."
 ---
 
 `screen-items` is the final output collection of the pipeline. Each document represents a parsed trading signal that has been evaluated by the LLM risk filter. The collection is written exclusively by `ScreenDbService.create()` after `SignalLogicService` successfully runs the `RiskOutline` outline and all five Zod validators pass. Documents are immutable after creation — re-running the pipeline for the same `parserItemId` is a no-op due to the unique index.

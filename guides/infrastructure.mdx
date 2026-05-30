@@ -91,7 +91,7 @@ docker exec -it mongodb mongosh
 Then inside the shell, switch to the application database and list collections (they appear after the first run):
 
 ```js
-use backtest-pro
+use backtest-kit
 show collections
 ```
 
@@ -123,9 +123,9 @@ Install Ollama from [ollama.com](https://ollama.com), then pull the required mod
 ollama pull gpt-oss:120b
 ```
 
-The initial download is large; subsequent starts reuse the cached weights. Once running, Ollama listens on `http://localhost:11434` by default, which is what the application targets when `CC_OLLAMA_TOKEN` is empty.
+The initial download is large; subsequent starts reuse the cached weights. Once running, Ollama listens locally and the application connects to `https://ollama.com` as configured in `packages/core/src/config/ollama.ts`. The `CC_OLLAMA_TOKEN` bearer token is always included in every request header.
 
-For a **remote or cloud-hosted** Ollama endpoint, set the `CC_OLLAMA_TOKEN` environment variable to your API bearer token:
+Set the `CC_OLLAMA_TOKEN` environment variable to your API bearer token:
 
 ```ini .env
 CC_OLLAMA_TOKEN=sk-your-cloud-token-here

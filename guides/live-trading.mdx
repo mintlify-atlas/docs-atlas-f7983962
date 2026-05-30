@@ -1,5 +1,5 @@
 ---
-title: "Run the Signal Pipeline in Live Mode"
+title: "Run the Signal Pipeline in Live and Paper Trading Mode"
 sidebarTitle: "Live Trading"
 description: "How to run backtest-ollama-crontab in live mode, where a 15-minute crontab continuously ingests new Telegram signals and applies the LLM risk filter."
 ---
@@ -66,7 +66,7 @@ Every 15 minutes, the following sequence executes:
 
 ## Exchange Module
 
-Live mode loads `modules/live.module.ts`, which registers the same `ccxt.binance` spot exchange schema used in the backtest — OHLCV fetching, order book access, aggregated trades, and tick-aware price/quantity formatting — but **without** a frame or backtest configuration. There is no `addFrameSchema` call in the live module; backtest-kit drives execution from the system clock.
+Live mode loads `modules/live.module.ts`, which registers the same `ccxt.binance` spot exchange schema used in the backtest — OHLCV fetching, order book access, and tick-aware price/quantity formatting — but **without** a frame or backtest configuration. There is no `addFrameSchema` call in the live module; backtest-kit drives execution from the system clock.
 
 ```typescript
 setConfig({

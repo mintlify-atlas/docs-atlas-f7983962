@@ -1,5 +1,5 @@
 ---
-title: "backtest-ollama-crontab: LLM Risk Filter for Telegram Signals"
+title: "backtest-ollama-crontab: LLM Risk Gate for Telegram Signals"
 sidebarTitle: "Introduction"
 description: "backtest-ollama-crontab wires a local Ollama LLM into a Telegram trading-signal pipeline as an outline-based risk filter with a 15-minute crontab."
 ---
@@ -12,7 +12,7 @@ description: "backtest-ollama-crontab wires a local Ollama LLM into a Telegram t
 
 ## What Problem It Solves
 
-Public Telegram signal channels generate a noisy stream of trade ideas. Without any filtering, a naive strategy that follows every signal in the January 2026 dataset achieved **+52.22% total P&L** and a **68% win rate** over 22 trades. The experiment embeds two heuristic rules — expressed in natural language inside the LLM system prompt rather than hard-coded conditionals — and asks the model to veto signals that violate them. With the LLM gate active, the same signal set produced **+68.90% P&L** and an **82% win rate** across 17 trades: five signals were skipped, four of which were losing trades.
+Public Telegram signal channels generate a noisy stream of trade ideas. Without any filtering, a naive strategy that follows every signal in the January 2026 dataset achieved **+52.22% total P&L** and a **68% win rate** over 22 trades. The experiment embeds two heuristic rules — expressed in natural language inside the LLM system prompt rather than hard-coded conditionals — and asks the model to veto signals that violate them. With the LLM gate active, the same signal set produced **+68.90% P&L** and an **82% win rate** across 17 trades: six signals were vetoed by the LLM, four of which were losing trades, and one additional winning trade was captured that the baseline missed.
 
 The key insight is that the rules live in the **outline prompt**, not in compiled TypeScript, so you can tune the filter's risk appetite by editing a text file and re-running the backtest without touching any package code.
 
