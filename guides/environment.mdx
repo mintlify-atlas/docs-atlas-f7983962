@@ -1,0 +1,94 @@
+---
+title: "Configure Environment Variables for backtest-ollama-crontab"
+sidebarTitle: "Environment"
+description: "All CC_* environment variables used by backtest-ollama-crontab: MongoDB, Redis, Telegram MTProto, Ollama endpoint, and symbol list."
+---
+
+Every runtime value that changes between deployments — database addresses, API credentials, trading symbols — is read from `process.env` at startup. During local development the `dotenv-cli` package injects values from a `.env` file before each `npm run` command, so no code change is ever needed to switch environments. In production the same variables are supplied directly by the host environment (Docker, a cloud scheduler, or a shell export).
+
+## Getting Started
+
+Copy `.env.example` to `.env` in the project root and fill in the values that differ from the defaults:
+
+```bash
+cp .env.example .env
+```
+
+The shipped example already overrides the two most common settings for a Docker-based local setup:
+
+```ini .env.example
+CC_REDIS_HOST=host.docker.internal
+CC_MONGO_CONNECTION_STRING=mongodb://host.docker.internal:27017/backtest-kit?wtimeoutMS=15000
+```
+
+Every variable that is **not** present in `.env` falls back to its hard-coded default in `packages/core/src/config/params.ts`. The sections below document each variable in full.
+
+---
+
+## Variable Reference
+
+### Database
+
+<ParamField env="CC_MONGO_CONNECTION_STRING" default="mongodb://localhost:27017/backtest-pro?wtimeoutMS=15000">
+  MongoDB connection string. The `wtimeoutMS=15000` query parameter sets a 15-second write-concern timeout. Point this at `host.docker.internal` when MongoDB runs in Docker and the Node.js process runs on the host machine.
+
+  ```ini
+  CC_MONGO_CONNECTION_STRING=mongodb://host.docker.internal:27017/backtest-kit?wtimeoutMS=15000
+  ```
+</ParamField>
+
+### Caching
+
+<ParamField env="CC_REDIS_HOST" default="127.0.0.1">
+  Hostname or IP address of the Redis server. Use `host.docker.internal` when Redis runs inside Docker and the application runs on the host.
+
+  ```ini
+  CC_REDIS_HOST=host.docker.internal
+  ```
+</ParamField>
+
+<ParamField env="CC_REDIS_PORT" default="6379">
+  TCP port Redis listens on. Only change this if you run Redis on a non-standard port.
+</ParamField>
+
+<ParamField env="CC_REDIS_USER" default="default">
+  Redis username. The default Redis ACL user is named `default`; leave this unchanged unless you have created a custom ACL user.
+</ParamField>
+
+<ParamField env="CC_REDIS_PASSWORD" default="mysecurepassword">
+  Redis password. Must match the `--requirepass` argument used when starting the Redis container. See the [Infrastructure guide](/guides/infrastructure) for the Docker Compose setup that sets this password.
+</ParamField>
+
+### Telegram
+
+<Warning>
+  The default values for `CC_TELEGRAM_API_ID` and `CC_TELEGRAM_API_HASH` are **demo credentials** bundled for development convenience only. They are subject to strict rate limits and may be blocked for certain channels. Before connecting to any real Telegram channel, register your own application at [my.telegram.org](https://my.telegram.org) and replace these values with your own `api_id` and `api_hash`.
+</Warning>
+
+<ParamField env="CC_TELEGRAM_API_ID" default="31861455">
+  Telegram MTProto application ID (an integer). Obtain your own from [my.telegram.org](https://my.telegram.org) → API Development Tools.
+</ParamField>
+
+<ParamField env="CC_TELEGRAM_API_HASH" default="ca60446c67ce250ee4e789c730163449">
+  Telegram MTProto application hash (a 32-character hex string). Paired with `CC_TELEGRAM_API_ID`; both values come from the same app registration on [my.telegram.org](https://my.telegram.org).
+</ParamField>
+
+### Ollama
+
+<ParamField env="CC_OLLAMA_TOKEN" default="">
+  Bearer token sent in the `Authorization` header of every Ollama API request. Leave empty when running Ollama locally (`localhost`). Set to your API key when pointing at a remote or cloud-hosted Ollama endpoint.
+
+  ```ini
+  CC_OLLAMA_TOKEN=sk-my-cloud-ollama-token
+  ```
+</ParamField>
+
+### Trading
+
+<ParamField env="CC_SYMBOL_LIST" default="BTCUSDT,POLUSDT,ZECUSDT,HYPEUSDT,DOGEUSDT,SOLUSDT,PENGUUSDT,TRXUSDT,HBARUSDT,NEARUSDT,FARTCOINUSDT,ETHUSDT,PUMPUSDT">
+  Comma-separated list of trading pair symbols the crawler and backtest engine will process. Symbols are trimmed of whitespace after splitting, so spaces around commas are harmless. Override to restrict processing to a specific subset:
+
+  ```ini
+  CC_SYMBOL_LIST=BTCUSDT,ETHUSDT,SOLUSDT
+  ```
+</ParamField>

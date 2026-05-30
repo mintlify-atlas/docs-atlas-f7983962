@@ -1,0 +1,105 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "backtest-ollama-crontab",
+  "projectDescription": "A TypeScript monorepo that wires a local Ollama LLM as an outline-based risk filter into a Telegram trading-signal pipeline, with a 15-minute crontab for live ingestion and a full backtest harness to measure whether the LLM gate improves P&L.",
+  "theme": "aspen",
+  "primaryColor": "#6366F1",
+  "lightColor": "#818CF8",
+  "darkColor": "#4338CA",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "guides/environment",
+              "guides/infrastructure",
+              "guides/telegram-auth"
+            ]
+          },
+          {
+            "group": "Pipeline",
+            "pages": [
+              "guides/crawler",
+              "guides/parser",
+              "guides/risk-outline",
+              "guides/crontab"
+            ]
+          },
+          {
+            "group": "Strategy",
+            "pages": [
+              "guides/strategy",
+              "guides/backtest",
+              "guides/live-trading"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Core API",
+            "pages": [
+              "reference/risk-outline-contract",
+              "reference/screen-schema",
+              "reference/parser-schema",
+              "reference/services"
+            ]
+          },
+          {
+            "group": "Results",
+            "pages": [
+              "reference/backtest-results",
+              "reference/signal-channel-analysis"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Local Ollama LLM (gpt-oss quantized) as an outline-based risk filter returning riskAction: skip | follow",
+    "15-minute crontab via Cron.register for live Telegram-channel ingestion",
+    "Two empirical rules embedded in the LLM system prompt: sleeping-coin SHORT and knife-catching LONG",
+    "Full backtest harness: January 2026 results show +52.22% → +68.90% P&L, 68% → 82% winrate with LLM gate",
+    "Telegram MTProto scraper using GramJS with QR-code session authentication",
+    "Regex-based signal parser extracting direction, entry zone, targets, and stoploss from channel messages",
+    "MongoDB-backed parser-items and screen-items collections with Mongoose schemas",
+    "Dependency-injection service architecture (di-factory) across CrawlerService, ParserService, SignalJobService",
+    "agent-swarm-kit outline + advisor pattern: addOutline, addAdvisor, addCompletion",
+    "Zod-validated LLM response contract with five output fields: action, sure_level, confidence, description, reasoning"
+  ],
+  "publicApiSurface": [
+    "addOutline({ outlineName, completion, format, getOutlineHistory, validations, callbacks })",
+    "addAdvisor({ advisorName, getChat })",
+    "addCompletion({ completionName, getCompletion, flags, json })",
+    "addStrategySchema({ strategyName, getSignal })",
+    "Cron.register({ name, handler, interval? })",
+    "CrawlerMainService.crawlLiveFrame(when: Date)",
+    "CrawlerMainService.crawlBacktestFrame(when: Date)",
+    "SignalMainService.getLast4HourSignal(symbol, when)",
+    "SignalMainService.getLast4HourScreen(symbol, when)",
+    "SignalJobService.enable() / disable()",
+    "SignalLogicService.execute(row: IParserRow): Promise<IScreenDto>",
+    "RiskOutlineContract: { action, sure_level, confidence, description, reasoning }",
+    "IScreenDto / IScreenRow (screen-items Mongoose schema)",
+    "IParserDto / IParserRow (parser-items Mongoose schema)",
+    "OutlineName.RiskOutline",
+    "AdvisorName.StockData15mAdvisor / StockData1mAdvisor",
+    "CompletionName.OllamaOutlineToolCompletion / OllamaOutlineFormatCompletion",
+    "getOllama() — singleton Ollama client",
+    "getTelegram() — singleton TelegramClient (reads session.txt)"
+  ]
+}
